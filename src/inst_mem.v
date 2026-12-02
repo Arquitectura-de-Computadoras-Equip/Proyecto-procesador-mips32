@@ -1,4 +1,4 @@
-module inst_mem #(parameter ARCHIVO = "mem/program.txt")(
+module inst_mem #(parameter ARCHIVO = "mem/program.hex")(
     input  [31:0] addr,
     output [31:0] instr
 );
