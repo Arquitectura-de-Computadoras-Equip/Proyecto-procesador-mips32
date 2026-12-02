@@ -6,9 +6,7 @@ module mips_top (
     output wire [31:0] debug_alu_result
 );
 
-    // =========================================================
     // 1. CABLES INTERNOS (WIRES) DEL DATAPATH
-    // =========================================================
     wire [31:0] pc_current, pc_next;
     wire [31:0] pc_plus_4;
     wire [31:0] branch_offset_shifted;
@@ -34,18 +32,16 @@ module mips_top (
     wire        reg_dst;
     wire        alu_src;
     wire        mem_to_reg;
-    wire        en_br;
+    wire        reg_write;
     wire        mem_read;
     wire        mem_write;
     wire        branch;
     wire        jump;
     wire        zero_ext;
-    wire [1:0]  alu_op;
+    wire [2:0]  alu_op;
     wire [2:0]  alu_ctrl;
 
-    // =========================================================
     // 2. ETAPA DE FETCH Y CÁLCULO DEL SIGUIENTE PC
-    // =========================================================
     pc u_pc (
         .clk    (clk),
         .rst    (rst),
@@ -64,15 +60,13 @@ module mips_top (
         .instr (instr)
     );
 
-    // =========================================================
     // 3. DECODIFICACIÓN Y UNIDADES DE CONTROL
-    // =========================================================
     control_unit u_control_unit (
         .opcode   (instr[31:26]),
         .RegDst   (reg_dst),
         .ALUSrc   (alu_src),
-        .MemToReg (mem_to_reg),
-        .en_BR    (en_br),
+        .MemtoReg (mem_to_reg),
+        .RegWrite (reg_write),
         .MemRead  (mem_read),
         .MemWrite (mem_write),
         .Branch   (branch),
@@ -82,14 +76,12 @@ module mips_top (
     );
 
     alu_control u_alu_control (
-        .ALUOp    (alu_op),
-        .funct    (instr[5:0]),
-        .alu_ctrl (alu_ctrl)
+        .ALUOp   (alu_op),
+        .funct   (instr[5:0]),
+        .ALUctrl (alu_ctrl)
     );
 
-    // =========================================================
     // 4. BANCO DE REGISTROS Y EXTENSOR
-    // =========================================================
     mux2 #(.WIDTH(5)) u_mux2_regdst (
         .in0 (instr[20:16]),
         .in1 (instr[15:11]),
@@ -100,7 +92,7 @@ module mips_top (
     reg_file u_reg_file (
         .clk   (clk),
         .reset (rst),
-        .en_BR (en_br),
+        .en_BR (reg_write),
         .AR1   (instr[25:21]),
         .AR2   (instr[20:16]),
         .AW    (write_reg_addr),
@@ -110,14 +102,12 @@ module mips_top (
     );
 
     sign_zero_ext u_extensor (
-        .imm_in   (instr[15:0]),
-        .ZeroExt  (zero_ext),
-        .imm_out  (imm_extended)
+        .imm_in  (instr[15:0]),
+        .ZeroExt (zero_ext),
+        .imm_out (imm_extended)
     );
 
-    // =========================================================
     // 5. EJECUCIÓN EN ALU
-    // =========================================================
     mux2 #(.WIDTH(32)) u_mux3_alusrc (
         .in0 (read_data_2),
         .in1 (imm_extended),
@@ -126,23 +116,21 @@ module mips_top (
     );
 
     alu u_alu (
-        .a      (read_data_1),
-        .b      (alu_in_b),
-        .ctrl   (alu_ctrl),
-        .result (alu_result),
-        .zf     (zero_flag)
+        .A           (read_data_1),
+        .B           (alu_in_b),
+        .alu_control (alu_ctrl),
+        .result      (alu_result),
+        .zf          (zero_flag)
     );
 
-    // =========================================================
     // 6. MEMORIA DE DATOS Y WRITE-BACK
-    // =========================================================
     data_mem u_data_mem (
-        .clk       (clk),
-        .mem_read  (mem_read),
-        .mem_write (mem_write),
-        .addr      (alu_result),
-        .write_data(read_data_2),
-        .read_data (mem_read_data)
+        .clk        (clk),
+        .MemRead    (mem_read),
+        .MemWrite   (mem_write),
+        .addr       (alu_result),
+        .write_data (read_data_2),
+        .read_data  (mem_read_data)
     );
 
     mux2 #(.WIDTH(32)) u_mux1_memtoreg (
@@ -152,9 +140,7 @@ module mips_top (
         .out (write_reg_data)
     );
 
-    // =========================================================
     // 7. LÓGICA DE SALTOS BEQ Y JUMP
-    // =========================================================
     shift_left_2 u_shift_branch (
         .in  (imm_extended),
         .out (branch_offset_shifted)
