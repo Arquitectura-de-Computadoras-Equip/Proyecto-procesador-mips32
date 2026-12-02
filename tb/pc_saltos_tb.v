@@ -64,7 +64,7 @@ module pc_saltos_tb;
         if (pc_next === 32'h00000040) $display("PASS: Salto jump correcto (%h)", pc_next);
         else $display("FAIL: Se esperaba 00000040, se obtuvo %h", pc_next);
 
-        #20 $finish;
+        #20 $stop;
     end
 
 endmodule
