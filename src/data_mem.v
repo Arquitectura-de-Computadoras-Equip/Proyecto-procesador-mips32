@@ -1,4 +1,4 @@
-module data_mem #(parameter ARCHIVO = "mem/data.txt")(
+module data_mem #(parameter ARCHIVO = "mem/data.hex")(
     input         clk,
     input         MemRead,
     input         MemWrite,
