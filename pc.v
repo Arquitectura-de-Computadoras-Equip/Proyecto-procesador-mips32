@@ -4,7 +4,7 @@ module pc (
     input  wire [31:0] pc_in,
     output reg  [31:0] pc_out
 );
-
+ 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             pc_out <= 32'h00000000;
